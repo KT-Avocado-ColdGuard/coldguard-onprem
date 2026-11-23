@@ -1,0 +1,11 @@
+*.key
+*.csr
+*.srl
+passwd
+passwords.txt
+*password*
+*secret*
+*.bak*
+*.old*
+*.tar
+*.zip

@@ -1,0 +1,4 @@
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:mosquitto,DNS:mosquitto.coldguard,DNS:mosquitto.coldguard.svc,DNS:mosquitto.coldguard.svc.cluster.local,DNS:localhost,DNS:facility-01,IP:127.0.0.1,IP:192.168.188.100,IP:100.114.239.104

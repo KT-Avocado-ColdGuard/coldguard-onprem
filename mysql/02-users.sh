@@ -1,0 +1,9 @@
+docker_process_sql <<-EOSQL
+CREATE USER IF NOT EXISTS 'collector'@'%' IDENTIFIED BY '${COLLECTOR_PASSWORD}';
+GRANT SELECT, INSERT ON coldguard.* TO 'collector'@'%';
+CREATE USER IF NOT EXISTS 'controller'@'%' IDENTIFIED BY '${CONTROLLER_PASSWORD}';
+GRANT SELECT, INSERT ON coldguard.* TO 'controller'@'%';
+CREATE USER IF NOT EXISTS 'web'@'%' IDENTIFIED BY '${WEB_PASSWORD}';
+GRANT SELECT ON coldguard.* TO 'web'@'%';
+FLUSH PRIVILEGES;
+EOSQL

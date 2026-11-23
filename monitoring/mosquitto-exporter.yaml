@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto-exporter
+  template:
+    metadata:
+      labels:
+        app: mosquitto-exporter
+    spec:
+      containers:
+        - name: mosquitto-exporter
+          image: sapcc/mosquitto-exporter:0.8.0
+          env:
+            - name: BROKER_ENDPOINT
+              value: ssl://mosquitto.coldguard:8883
+            - name: MQTT_CLIENT_ID
+              value: mosquitto-exporter
+            - name: SSL_CERT_FILE
+              value: /etc/coldguard/ca.crt
+          envFrom:
+            - secretRef:
+                name: mosquitto-exporter
+          ports:
+            - name: metrics
+              containerPort: 9234
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/coldguard
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: ca
+          configMap:
+            name: coldguard-ca
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: mosquitto-exporter
+  ports:
+    - name: metrics
+      port: 9234
+      targetPort: 9234

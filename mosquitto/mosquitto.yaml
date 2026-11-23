@@ -1,0 +1,124 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mosquitto-data
+  namespace: coldguard
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: coldguard
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      securityContext:
+        runAsUser: 1883
+        runAsGroup: 1883
+        fsGroup: 1883
+      initContainers:
+        - name: prepare-files
+          image: eclipse-mosquitto:2
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              cp -L /secrets/auth/* /mosquitto/auth/
+              cp -L /secrets/certs/* /mosquitto/certs/
+              chmod 600 /mosquitto/auth/* /mosquitto/certs/*
+              ls -l /mosquitto/auth /mosquitto/certs
+          volumeMounts:
+            - name: auth-secret
+              mountPath: /secrets/auth
+              readOnly: true
+            - name: certs-secret
+              mountPath: /secrets/certs
+              readOnly: true
+            - name: auth
+              mountPath: /mosquitto/auth
+            - name: certs
+              mountPath: /mosquitto/certs
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2
+          ports:
+            - name: mqtts
+              containerPort: 8883
+          volumeMounts:
+            - name: config
+              mountPath: /mosquitto/config/mosquitto.conf
+              subPath: mosquitto.conf
+            - name: certs
+              mountPath: /mosquitto/certs
+              readOnly: true
+            - name: auth
+              mountPath: /mosquitto/auth
+              readOnly: true
+            - name: data
+              mountPath: /mosquitto/data
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "grep -q ':22B3 00000000:0000 0A' /proc/net/tcp"]
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "grep -q ':22B3 00000000:0000 0A' /proc/net/tcp"]
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: mosquitto-config
+        - name: auth-secret
+          secret:
+            secretName: mosquitto-auth
+            defaultMode: 0440
+        - name: certs-secret
+          secret:
+            secretName: mosquitto-certs
+            defaultMode: 0440
+        - name: auth
+          emptyDir: {}
+        - name: certs
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: mosquitto-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: coldguard
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  externalIPs: ["100.114.239.104"]
+  selector:
+    app: mosquitto
+  ports:
+    - name: mqtts
+      port: 8883
+      targetPort: 8883

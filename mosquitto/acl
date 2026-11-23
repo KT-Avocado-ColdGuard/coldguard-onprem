@@ -1,0 +1,33 @@
+# 냉동고: 계정 이름(%u) = 장비 ID, 자기 장비 토픽만
+pattern write coldguard/site01/%u/telemetry
+pattern write coldguard/site01/%u/applied
+pattern read coldguard/site01/%u/apply
+pattern read coldguard/site01/%u/door
+
+user collector
+topic read coldguard/site01/+/telemetry
+topic write coldguard/site01/+/event
+
+user controller
+topic read coldguard/site01/+/lock
+topic read coldguard/site01/+/cmd
+topic read coldguard/site01/+/applied
+topic write coldguard/site01/+/apply
+topic write coldguard/site01/+/ack
+topic write coldguard/site01/+/event
+
+user web
+topic readwrite coldguard/site01/+/lock
+topic read coldguard/site01/+/telemetry
+topic read coldguard/site01/+/ack
+topic read coldguard/site01/+/event
+topic write coldguard/site01/+/door
+
+user aws-bridge
+topic write coldguard/site01/+/cmd
+topic read coldguard/site01/+/telemetry
+topic read coldguard/site01/+/ack
+topic read coldguard/site01/+/event
+
+user exporter
+topic read $SYS/#
