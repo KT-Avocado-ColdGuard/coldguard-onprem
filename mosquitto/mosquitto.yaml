@@ -41,7 +41,8 @@ spec:
               cp -L /secrets/auth/* /mosquitto/auth/
               cp -L /secrets/certs/* /mosquitto/certs/
               chmod 600 /mosquitto/auth/* /mosquitto/certs/*
-              ls -l /mosquitto/auth /mosquitto/certs
+              if ls /secrets/bridge/* >/dev/null 2>&1; then cp -L /secrets/bridge/* /mosquitto/bridge/; chmod 600 /mosquitto/bridge/*; fi
+              ls -l /mosquitto/auth /mosquitto/certs /mosquitto/bridge
           volumeMounts:
             - name: auth-secret
               mountPath: /secrets/auth
@@ -53,6 +54,11 @@ spec:
               mountPath: /mosquitto/auth
             - name: certs
               mountPath: /mosquitto/certs
+            - name: bridge-secret
+              mountPath: /secrets/bridge
+              readOnly: true
+            - name: bridge
+              mountPath: /mosquitto/bridge
       containers:
         - name: mosquitto
           image: eclipse-mosquitto:2
@@ -68,6 +74,9 @@ spec:
               readOnly: true
             - name: auth
               mountPath: /mosquitto/auth
+              readOnly: true
+            - name: bridge
+              mountPath: /mosquitto/bridge
               readOnly: true
             - name: data
               mountPath: /mosquitto/data
@@ -102,6 +111,13 @@ spec:
         - name: auth
           emptyDir: {}
         - name: certs
+          emptyDir: {}
+        - name: bridge-secret
+          secret:
+            secretName: mosquitto-bridge
+            defaultMode: 0440
+            optional: true
+        - name: bridge
           emptyDir: {}
         - name: data
           persistentVolumeClaim:

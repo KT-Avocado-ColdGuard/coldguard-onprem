@@ -1,0 +1,17 @@
+# AWS 중앙 브로커 브리지 (site01) — 실제 파일은 bridge.conf, Secret mosquitto-bridge로만 배포
+connection aws-central
+address coldguard-mqtt.taile93bf3.ts.net:8883
+bridge_cafile /mosquitto/certs/ca.crt
+remote_clientid site01-bridge
+remote_username site01-bridge
+remote_password CHANGE_ME
+cleansession false
+start_type automatic
+restart_timeout 5 60
+keepalive_interval 30
+notifications true
+notifications_local_only true
+topic coldguard/site01/+/telemetry out 1
+topic coldguard/site01/+/ack out 1
+topic coldguard/site01/+/event out 1
+topic coldguard/site01/+/cmd in 1

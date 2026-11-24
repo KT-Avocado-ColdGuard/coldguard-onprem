@@ -9,3 +9,4 @@ passwords.txt
 *.old*
 *.tar
 *.zip
+bridge.conf
