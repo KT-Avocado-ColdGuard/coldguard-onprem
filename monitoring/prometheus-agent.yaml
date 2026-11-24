@@ -9,7 +9,7 @@ data:
       scrape_interval: 15s
       external_labels:
         site: site01
-        env: onprem
+        env: demo
     scrape_configs:
       - job_name: node
         static_configs:
@@ -20,13 +20,12 @@ data:
       - job_name: mosquitto
         static_configs:
           - targets: ['mosquitto-exporter.monitoring:9234']
-      - job_name: collector
+      - job_name: coldguard-app
+        honor_labels: true
         static_configs:
-          - targets: ["collector-metrics.coldguard:9201"]
-      - job_name: controller
-        static_configs:
-          - targets: ["controller-metrics.coldguard:9202"]
-    # remote_write: KT 주소를 받으면 여기에 추가
+          - targets: ['collector-metrics.coldguard:9201', 'controller-metrics.coldguard:9202']
+    remote_write:
+      - url: http://100.98.228.126:9090/api/v1/write
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

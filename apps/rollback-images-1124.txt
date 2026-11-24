@@ -1,0 +1,3 @@
+collector  localhost/coldguard-app:4331579
+controller  localhost/coldguard-app:4331579
+field-web  localhost/coldguard-app:4331579
