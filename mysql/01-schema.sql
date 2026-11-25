@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS telemetry (
   status VARCHAR(20) NOT NULL,
   received_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_site_device_seq (site_id, device_id, seq),
+  KEY idx_device_time_seq (site_id, device_id, measured_at, seq),
   KEY idx_device_time (site_id, device_id, measured_at)
 );
 
