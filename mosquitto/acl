@@ -36,3 +36,4 @@ topic read $SYS/#
 user security-test
 topic write coldguard/site01/fz01/cmd
 topic read coldguard/site01/fz01/ack
+topic deny coldguard/site01/security-test/#
